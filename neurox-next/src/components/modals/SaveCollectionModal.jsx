@@ -178,7 +178,7 @@ export default function SaveCollectionModal({
                 />
               )}
               <div className={styles.collectionText}>
-                <span>{col.name}</span>
+                <span className={styles.collectionName}>{col.name}</span>
                 <span className={styles.collectionSpan}>{col.span}</span>
               </div>
 

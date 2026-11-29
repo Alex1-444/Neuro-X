@@ -1,19 +1,21 @@
 "use client";
 
 import { createContext, useState, useContext } from "react";
-import { getSessionById } from "@/data/CarouselsData";
+import { getSessionById } from "@/data/allSessions";
 
 const CollectionContext = createContext();
 
 export const FAVORITES_ID = "favorites"; // <-- ID fijo para la colección de favoritos
+const DEFAULT_COLLECTION_IMG = "/imagesWebp/corazon-imagen.webp";
+const DEFAULT_SESSIONS_IMG = "/imagesWebp/neuroX-image.webp";
 
 export function CollectionProvider({ children }) {
-  // Empezamos con la coleccion favoritos predefinida y vacía
+  // Empezamos con la colección favoritos predefinida y vacía
   const [collections, setCollections] = useState([
     {
       id: FAVORITES_ID,
       name: "Favoritos",
-      img: "/default-playlist.png", // Imagen por defecto para favoritos vacío
+      img: DEFAULT_COLLECTION_IMG,
       span: "Tú • 0 Sesiones",
       savedSessions: [],
       isFavorites: true,
@@ -25,7 +27,7 @@ export function CollectionProvider({ children }) {
     const initialSessions = initialSessionId ? [initialSessionId] : [];
 
     // 1. Buscamos la imagen de la sesión inicial (si existe)
-    let collectionImage = "/default-playlist.png";
+    let collectionImage = DEFAULT_SESSIONS_IMG;
     if (initialSessionId) {
       const firstSession = getSessionById(initialSessionId);
       if (firstSession) {
@@ -58,50 +60,86 @@ export function CollectionProvider({ children }) {
   const toggleSessionInCollection = (collectionId, sessionId) => {
     setCollections((prev) =>
       prev.map((col) => {
-        if (col.id === collectionId) {
-          const hasSession = col.savedSessions.includes(sessionId);
+        // 👇 Si NO es la colección que buscamos, la devolvemos INTACTA
+        if (String(col.id) !== String(collectionId)) return col;
 
-          const updatedSessions = hasSession
-            ? col.savedSessions.filter((id) => id !== sessionId) // Remover
-            : [...col.savedSessions, sessionId]; // Agregar
+        const hasSession = col.savedSessions.includes(sessionId);
 
-          let updatedImg = col.img;
+        const updatedSessions = hasSession
+          ? col.savedSessions.filter((id) => id !== sessionId) // Remover
+          : [...col.savedSessions, sessionId]; // Agregar
 
-          if (!hasSession && col.savedSessions.length === 0) {
-            const firstSession = getSessionById(sessionId);
-            if (firstSession) {
-              updatedImg = firstSession.img || firstSession.thumbnail;
-            }
-          } else if (hasSession && updatedSessions.length === 0) {
-            updatedImg = "/default-playlist.png";
-          } else if (hasSession && updatedSessions) {
-            const newFirstSession = getSessionById(updatedSessions);
+        let updatedImg = col.img;
 
-            if (newFirstSession) {
-              updatedImg = newFirstSession || newFirstSession.thumbnail;
-            }
+        // 🛡️ Favoritos conserva su imagen por defecto SIEMPRE
+        // 🛡️ Si el usuario ya eligió una foto, NO la sobreescribimos
+        if (col.isFavorites || col.hasCustomImg) {
+          updatedImg = col.img;
+        } else if (!hasSession && col.savedSessions.length === 0) {
+          const firstSession = getSessionById(sessionId);
+          if (firstSession) {
+            updatedImg = firstSession.img || firstSession.thumbnail;
           }
-
-          const updatedCount = updatedSessions.length;
-          const updatedWord = updatedCount === 1 ? "Sesión" : "Sesiones";
-
-          const owner = col.isFavorites ? "Tu" : "Alex Deyll";
-
-          return {
-            ...col,
-            savedSessions: updatedSessions,
-            img: updatedImg, // <-- Actualizamos la portada dinámicamente
-            span: `${owner} • ${updatedCount} ${updatedWord}`,
-          };
+        } else if (hasSession && updatedSessions.length === 0) {
+          updatedImg = DEFAULT_SESSIONS_IMG;
+        } else if (hasSession && updatedSessions.length > 0) {
+          const newFirstSession = getSessionById(updatedSessions[0]);
+          if (newFirstSession) {
+            updatedImg = newFirstSession.img || newFirstSession.thumbnail;
+          }
         }
-        return col;
+
+        const updatedCount = updatedSessions.length;
+        const updatedWord = updatedCount === 1 ? "Sesión" : "Sesiones";
+
+        const owner = col.isFavorites ? "Tú" : "Alex Deyll";
+
+        return {
+          ...col,
+          savedSessions: updatedSessions,
+          img: updatedImg, // <-- Actualizamos la portada dinámicamente
+          span: `${owner} • ${updatedCount} ${updatedWord}`,
+        };
+      }),
+    );
+  };
+
+  // Actualizar SOLO la imagen de una colección
+  const updateCollectionImg = (collectionId, newImg) => {
+    setCollections((prev) =>
+      prev.map((col) => {
+        if (col.isFavorites) return col;
+
+        return String(col.id) === String(collectionId)
+          ? { ...col, img: newImg, hasCustomImg: true }
+          : col;
+      }),
+    );
+  };
+
+  // Nueva funcion: actualizar nombre y descripcion de una colección
+  const updateCollection = (collectionId, updates) => {
+    setCollections((prev) =>
+      prev.map((col) => {
+        // 🛡️ Favoritos nunca cambia nombre ni descripción
+        if (col.isFavorites) return col;
+
+        return String(col.id) === String(collectionId)
+          ? { ...col, ...updates }
+          : col;
       }),
     );
   };
 
   return (
     <CollectionContext.Provider
-      value={{ collections, addCollection, toggleSessionInCollection }}
+      value={{
+        collections,
+        addCollection,
+        toggleSessionInCollection,
+        updateCollectionImg, // la exponemos
+        updateCollection,
+      }}
     >
       {children}
     </CollectionContext.Provider>

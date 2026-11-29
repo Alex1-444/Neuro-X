@@ -11,7 +11,7 @@ export const heroSlides = [
   },
   {
     id: 2,
-    image: "/images/imagen-neurona.jpg",
+    image: "/imagesWebp/imagen-neurona-2.webp",
     title: "La neurona",
     time: "8 min",
     difficulty: "Fácil",

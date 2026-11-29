@@ -25,28 +25,32 @@ export default function HomePage() {
         <CarouselStandard
           title="Populares esta semana"
           items={popularCarousel}
-          visibleItems={3.7}
+          category="popular"
+          visibleItems={3.1}
         />
 
         {/* Carrusel 3: Neurocincia */}
         <CarouselStandard
           title="Neurociencia para todos"
           items={neurocienciaCarousel}
-          visibleItems={3.7}
+          category="neurociencia"
+          visibleItems={3.1}
         />
 
         {/* Carrusel 4: Biología */}
         <CarouselStandard
           title="La biología de la vida"
           items={biologiaCarousel}
-          visibleItems={3.7}
+          category="biologia"
+          visibleItems={3.1}
         />
 
         {/* Carrusel 4: Astronomía */}
         <CarouselStandard
           title="el universo y más allá"
           items={astronomiaCarousel}
-          visibleItems={3.7}
+          category="astronomia"
+          visibleItems={3.1}
         />
       </div>
     </div>

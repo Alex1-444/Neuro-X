@@ -1,5 +1,14 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.svg
+public/images/
+public/imagesWebp/
+
 # dependencies
 /node_modules
 /.pnp

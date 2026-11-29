@@ -1,75 +1,136 @@
+/* ============================================================
+   ASIDE: todo el modo colapsado depende de [data-aside-collapsed]
+   en <html>, no de una clase de React (así nace bien en el 1er pintado)
+   ============================================================ */
+
 .aside {
   grid-area: aside;
   width: 100%;
+  min-width: 0;
   height: 100%;
-  background: linear-gradient(
-    135deg, 
-    #121212 0%, 
-    #181214 50%, 
-    #3b141e 100%
-  );
-
+  background: linear-gradient(135deg, #121212 0%, #181214 50%, #3b141e 100%);
   border-radius: 10px;
-  margin-top: 3px;
 
   display: flex;
   flex-direction: column;
   align-items: center;
 
   overflow-y: auto;
+  overflow-x: hidden;
   position: relative;
   z-index: 1000;
 }
 
+/* ── Textos: nunca se parten; entran con retraso al expandir ── */
+.navLabel,
+.itemLabel,
+.itemDescription {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 1;
+  transition:
+    opacity 0.2s ease 0.15s, /* al expandir: espera a que haya espacio */
+    color 0.2s ease;
+}
+
+:global(:root[data-aside-collapsed="true"]) .navLabel,
+:global(:root[data-aside-collapsed="true"]) .itemLabel,
+:global(:root[data-aside-collapsed="true"]) .itemDescription {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.1s ease 0s; /* al colapsar: desaparece enseguida */
+}
+
 .topNav {
   width: 100%;
-  padding: 1.3rem 0.5rem;
-  border-radius: 0 0 10px 10px;
-
-  background: #121212;
+  padding: 0.3rem 0.7rem;
+  border-radius: 10px;
+  background: linear-gradient(145deg, #1a1a1a 0%, #121212 100%);
+  box-shadow:
+    0 4px 14px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 .navList {
   list-style: none;
   padding: 0;
   margin: 0;
-  width: 100%; /* 👈 sin esto, los <li> se encogen a su contenido */
+  width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: stretch; /* 👈 antes era "start", encogía los <li> horizontalmente */
+  align-items: stretch;
   gap: 0.2rem;
 }
 
 .navList li {
-  width: 100%; /* 👈 asegura que cada <li> ocupe todo el ancho disponible */
+  width: 100%;
+}
+
+.navRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.navRow > a {
+  flex: 1;
+  min-width: 0;
+}
+
+/* ── Botón de toggle ── */
+.toggleBtn {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #a0a0a0;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.toggleBtn:active {
+  transform: scale(0.95);
+}
+
+.toggleBtn:hover {
+  color: #fff;
+  background-color: rgba(255, 255, 255, 0.08);
 }
 
 /* ── Contenedor de cada ícono superior + su label ── */
 .navItemContainer {
-  box-sizing: border-box;
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.8rem 0.6rem;
+  padding: 0.4rem 0.7rem;
   border-radius: 8px;
   cursor: pointer;
   text-decoration: none;
   width: 100%;
+  margin: 0 auto;
   transition: background 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
 }
 
 .navItemContainer:hover {
   transform: scale(1.02);
   background: rgba(255, 255, 255, 0.07);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25),
-              inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.15);
 }
 
 .navItem {
   display: flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   color: #a0a0a0;
   text-decoration: none;
   transition: color 0.2s ease;
@@ -79,54 +140,89 @@
   font-size: 0.875rem;
   font-weight: 700;
   color: #a0a0a0;
-  text-align: center;
+  text-align: left;
   line-height: 1.1;
-  white-space: normal;
-  word-break: break-word;
-  overflow: hidden;
-  transition: color 0.2s ease;
 }
 
-/* ── Estado hover y activo: ícono + label en blanco ── */
 .navItemContainer:hover .navItem,
-.navItemContainerActive .navItem {
-  color: #ffffff;
-}
-
+.navItemContainerActive .navItem,
 .navItemContainer:hover .navLabel,
 .navItemContainerActive .navLabel {
   color: #ffffff;
 }
 
-/* ── Contenedor general de colecciones (título fijo + lista con scroll) ── */
+/* ── Contenedor general de colecciones ── */
 .playlistsContainer {
   display: flex;
   flex-direction: column;
   align-items: start;
   width: 100%;
-  margin-top: 0.4rem;
   border-radius: 10px;
-
   flex: 1;
-  min-height: 0; /* 👈 clave para que el hijo con scroll funcione dentro de un flex */
-
-  padding: 0 0.5rem;
-
-  background: #12121275;
+  min-height: 0;
+  padding: 0 0.9rem;
+  background: #121212;
 }
 
-/* ── Título de sección "Mis Colecciones" (estático, no scrollea) ── */
-.sectionTitle {
-  width: 100%;
-  flex-shrink: 0; /* 👈 evita que se comprima cuando el contenido interno crece */
-  padding: 0 0 1.3rem 0.6rem;
-  margin: 0;
+/* ── Buscador ── */
+.searchWrapper {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 32px;
+  padding: 0 4px;
+  border-radius: 8px;
+  background: transparent;
+  color: #c4c4c4;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
 
+.searchWrapperOpen {
+  background: rgba(255, 255, 255, 0.103);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.searchBtn {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.searchBtn:hover {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+/* El input está "colapsado" (ancho 0) hasta que se abre */
+.searchInput {
+  flex: 1;
+  min-width: 0;
+  width: 0;
+  opacity: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #fff;
   font-size: 0.8rem;
-  font-weight: 700;
-  color: #a0a0a0;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
+  transition:
+    opacity 0.2s ease,
+    width 0.25s ease;
+}
+
+.searchWrapperOpen .searchInput {
+  width: 100%;
+  opacity: 1;
+}
+
+.searchInput::placeholder {
+  color: rgba(255, 255, 255, 0.5);
 }
 
 /* ── Lista de colecciones: única zona con scroll ── */
@@ -134,29 +230,27 @@
   display: flex;
   flex-direction: column;
   align-items: start;
-  gap: 0.4rem;
+  gap: 0.3rem;
   width: 100%;
-
   flex: 1;
   min-height: 0;
-
   overflow-y: auto;
+  overflow-x: hidden;
   scrollbar-width: none;
 
-  /* Efecto de desvanecimiento corto usando píxeles fijos (ej. 20px) */
   -webkit-mask-image: linear-gradient(
     to bottom,
-    transparent 0px,
+    rgba(0, 0, 0, 0.4) 0px,
     black 20px,
     black calc(100% - 20px),
-    transparent 100%
+    rgba(0, 0, 0, 0.4) 100%
   );
   mask-image: linear-gradient(
     to bottom,
-    transparent 0px,
+    rgba(0, 0, 0, 0.4) 0px,
     black 20px,
     black calc(100% - 20px),
-    transparent 100%
+    rgba(0, 0, 0, 0.4) 100%
   );
 }
 
@@ -164,44 +258,40 @@
   display: none;
 }
 
-/* -- Contenedor de los elementos de playlist -- */
+/* ── Items de colección ── */
 .bookListContainer {
   display: flex;
   flex-direction: row;
   align-items: center;
   gap: 0.75rem;
   width: 100%;
-
-  padding: 7px;
+  padding: 5px 0.4rem;
   border-radius: 8px;
   text-decoration: none;
-
   transition: background 0.25s ease;
 }
 
 .bookListContainer:hover {
   background: rgba(255, 255, 255, 0.07);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25),
-              inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.25),
+    inset 0 1px 1px rgba(255, 255, 255, 0.15);
 }
 
 .favoritesIconWrapper {
-  width: 47px; /* Pon el mismo tamaño que tiene tu .booklistImg */
-  height: 47px;
-  border-radius: 5px; /* Pon el mismo border-radius que tu .booklistImg */
+  width: 42px;
+  height: 42px;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   justify-content: center;
-  /* Degradado de rojo a blanco */
   background: linear-gradient(135deg, #ff4040 0%, #ffffff 100%);
   flex-shrink: 0;
 }
 
-
-/* ── Elementos de Imagen ── */
 .booklistItem {
-  width: 47px;
-  height: 47px;
+  width: 42px;
+  height: 42px;
   border-radius: 5px;
   overflow: hidden;
   display: block;
@@ -219,28 +309,20 @@
   display: flex;
   flex-direction: column;
   gap: 0.3rem;
-
   text-transform: capitalize;
   overflow: hidden;
   width: 100%;
+  min-width: 0;
 }
 
-/* ── Nombre de la categoría, al lado de la imagen ── */
 .itemLabel {
-  font-size: 1rem;
+  font-size: 0.885rem;
   font-weight: 600;
   color: #c4c4c4;
   text-align: left;
   line-height: 1.1;
   letter-spacing: 0.03em;
-
   width: 100%;
-
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-
-  transition: color 0.2s ease;
 }
 
 .bookListContainer:hover .itemLabel {
@@ -248,13 +330,94 @@
 }
 
 .itemDescription {
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 500;
   color: #a0a0a0;
   text-align: left;
-  line-height: 1.20;
+  line-height: 1.2;
+}
 
-  white-space: nowrap;
+/* ── Empty state ── */
+.empCollectionMain {
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.emptyCollectionsText {
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.688);
+  text-align: center;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ============================================================
+   MODO COLAPSADO (solo iconos e imágenes, estilo Spotify)
+   Todo depende del atributo en <html>
+   ============================================================ */
+
+/* Fila superior en columna: toggle arriba, luego el ícono */
+:global(:root[data-aside-collapsed="true"]) .navRow {
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+:global(:root[data-aside-collapsed="true"]) .navRow > a {
+  flex: none;
+}
+
+:global(:root[data-aside-collapsed="true"]) .navRow .toggleBtn {
+  order: -1;
+  align-self: center;
+  margin: 10px 0 0 0;
+}
+
+/* Los textos ocupan 0 de ancho (sin display:none, para no saltar) */
+:global(:root[data-aside-collapsed="true"]) .navLabel,
+:global(:root[data-aside-collapsed="true"]) .booklistText {
+  max-width: 0;
+  flex: 0 0 0;
   overflow: hidden;
-  text-overflow: ellipsis;
+}
+
+:global(:root[data-aside-collapsed="true"]) .empCollectionMain {
+  display: none;
+}
+
+/* Items centrados: solo icono / imagen */
+:global(:root[data-aside-collapsed="true"]) .navItemContainer,
+:global(:root[data-aside-collapsed="true"]) .bookListContainer {
+  justify-content: center;
+  gap: 0;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+:global(:root[data-aside-collapsed="true"]) .navItemContainer:hover {
+  transform: none;
+}
+
+:global(:root[data-aside-collapsed="true"]) .topNav {
+  padding-left: 0.2rem;
+  padding-right: 0.2rem;
+}
+
+:global(:root[data-aside-collapsed="true"]) .playlistsContainer {
+  align-items: center;
+  padding: 0.4rem 0.2rem 0;
+}
+
+:global(:root[data-aside-collapsed="true"]) .playlistsScroll {
+  align-items: center;
+}
+
+/* Buscador: solo el icono, centrado; el input no ocupa espacio */
+:global(:root[data-aside-collapsed="true"]) .searchWrapper {
+  display: none;
 }

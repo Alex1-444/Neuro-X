@@ -10,7 +10,8 @@ import {
   Gauge,
   Bookmark,
   Share2,
-  CircleCheck,
+  Check,
+  Play,
 } from "lucide-react";
 import styles from "./CarouselStandard.module.css";
 import SaveCollectionModal from "@/components/modals/SaveCollectionModal";
@@ -76,7 +77,29 @@ function StandardCard({ item, onOpenModal }) {
   return (
     <Link href={`/sessions/${item.id}`} className={styles.card}>
       <div className={styles.imgWrapper}>
-        <img src={item.thumbnail} alt={item.title} className={styles.img} />
+        {/* Imagen con soporte WebP + fallback */}
+        <picture>
+          {/* Fuente WebP (navegadores modernos) */}
+          <source srcSet={item.thumbnail} type="image/webp" />
+          {/* Fallback para navegadores sin soporte WebP */}
+          <source
+            srcSet={
+              item.thumbnailFallback ||
+              item.thumbnail.replace(/\.webp$/i, ".jpg")
+            }
+            type="image/jpeg"
+          />
+          <img
+            src={
+              item.thumbnailFallback ||
+              item.thumbnail.replace(/\.webp$/i, ".jpg")
+            }
+            alt={item.title}
+            className={styles.img}
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
         <div className={styles.imgOverlay} />
 
         <div className={styles.summaryOverlay}>
@@ -86,7 +109,7 @@ function StandardCard({ item, onOpenModal }) {
           </p>
         </div>
 
-        <span className={styles.duration}>{item.duration}</span>
+        <Play size={28} className={styles.iconPlay} fill="#fff" stroke="#fff" />
       </div>
 
       <div className={styles.cardInfo}>
@@ -111,11 +134,16 @@ function StandardCard({ item, onOpenModal }) {
               aria-label="Guardar sesión"
               onClick={handleBookmarkClick}
             >
-              {isSessionSaved ? (
-                <CircleCheck size={18} strokeWidth={1.7} color="#1ed760" />
-              ) : (
-                <Bookmark size={18} strokeWidth={1.7} />
-              )}
+              <span
+                key={isSessionSaved ? "saved" : "unsaved"}
+                className={styles.bookmarkIconWrapper}
+              >
+                {isSessionSaved ? (
+                  <Check size={18} strokeWidth={2.3} color="#1ed760" />
+                ) : (
+                  <Bookmark size={18} strokeWidth={1.7} />
+                )}
+              </span>
             </button>
             <button
               className={styles.actionBtn}
@@ -134,7 +162,12 @@ function StandardCard({ item, onOpenModal }) {
   );
 }
 
-export default function CarouselStandard({ title, items, visibleItems = 3.7 }) {
+export default function CarouselStandard({
+  title,
+  items,
+  category,
+  visibleItems = 3.2,
+}) {
   const { offset, goNext, goPrev, canGoPrev, canGoNext } = useCarousel(
     items.length,
     visibleItems,
@@ -152,7 +185,9 @@ export default function CarouselStandard({ title, items, visibleItems = 3.7 }) {
     <section className={styles.carouselSection}>
       <div className={styles.header}>
         <h3 className={styles.carouselTitle}>{title}</h3>
-        <button className={styles.verTodo}>Explorar todo ≽</button>
+        <Link href={`/explore/${category}`} className={styles.verTodo}>
+          Explorar todo ≽
+        </Link>
       </div>
 
       <div className={styles.carouselWrapper}>

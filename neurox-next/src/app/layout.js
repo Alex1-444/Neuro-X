@@ -1,5 +1,7 @@
 import NavMenu from "@/components/Nav/Nav";
 import Aside from "@/components/Aside/Aside";
+import AppShellClient from "@/components/AppShellClient";
+
 import styles from "./layout.module.css";
 import { CollectionProvider } from "@/context/collectionContext";
 import { ToastProvider } from "@/context/ToastContext";
@@ -12,17 +14,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="es">
+    <html lang="es" suppressHydrationWarning>
       <body>
         <CollectionProvider>
           <ToastProvider>
-            <div id="app-shell" className={styles.appShell}>
-              <NavMenu />
-              <Aside />
-              <main id="main" className={styles.main}>
-                {children}
-              </main>
-            </div>
+            <AppShellClient styles={styles}>{children}</AppShellClient>
           </ToastProvider>
         </CollectionProvider>
       </body>

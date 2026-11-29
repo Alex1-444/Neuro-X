@@ -1,29 +1,59 @@
 /* src/app/layout.module.css */
 
+:global(:root) {
+  --aside-w: 260px;
+}
+
+:global(:root[data-aside-collapsed="true"]) {
+  --aside-w: 68px;
+}
+
 .appShell {
   display: grid;
-  grid-template-columns: 250px 1fr;
+  /* âœï¸ minmax(0, ...) evita que el contenido fuerce un mĂ­nimo */
+  grid-template-columns: minmax(0, var(--aside-w)) minmax(0, 1fr);
   grid-template-rows: 50px 1fr;
   grid-template-areas:
     "nav nav"
     "aside main";
   height: 100vh;
   width: 100vw;
+
+  transition: grid-template-columns 0.10s ease;
 }
 
 .main {
+  box-sizing: border-box;
   grid-area: main;
-  width: 99%;
-  margin: 0 auto;
-  min-width: 0; /* ✨ LA MAGIA: Evita que el Grid se rompa por culpa del carrusel */
+  width: calc(100% - 7px);
   height: 100%;
-  
-  margin-top: 3px; 
+  margin: 0 auto;
+  margin-left: 5px;
+  min-width: 0;
+
   position: relative;
+
   overflow-y: auto;
   overflow-x: hidden;
 
+  scrollbar-gutter: stable;
   border-radius: 10px;
-
   background-color: #121212;
 }
+
+/* Login: quitamos columna/filas reservadas */
+:global(#app-shell[data-chrome-hidden="true"]) {
+  grid-template-columns: minmax(0, 1fr) !important;
+  grid-template-rows: 1fr !important;
+  grid-template-areas: "main" !important;
+  height: 100vh;
+}
+
+/* Limpia offsets para que ocupe todo */
+:global(#app-shell[data-chrome-hidden="true"] .main) {
+  width: 100% !important;
+  margin: 0 !important;
+  margin-left: 0 !important;
+  border-radius: 0px; /* opcional si quieres el login full */
+}
+

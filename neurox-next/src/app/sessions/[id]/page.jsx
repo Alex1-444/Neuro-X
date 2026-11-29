@@ -1,6 +1,6 @@
 // esta codigo solo es para ver los detalles de la pagina sesions (imagen grande, titulo, texto y boton (iniciar sesion))
 
-import { getSessionById } from "@/data/CarouselsData";
+import { getSessionById } from "@/data/allSessions";
 import { notFound } from "next/navigation";
 import SessionClient from "./SessionClient"; // Importamos el componente cliente
 

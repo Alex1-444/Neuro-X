@@ -3,7 +3,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 670px;
+  min-height: 620px;
   display: flex;
   align-items: center;
   background-color: #050e14;
@@ -27,12 +27,41 @@
   opacity: 1;
 }
 
-/* ── Gradiente Lateral ── */
+/* ── Overlay Cinematográfico ── */
 .overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, rgba(9, 25, 33, 0.895) 0%, rgba(9, 25, 33, 0.111) 45%, transparent 100%);
   z-index: 1;
+  pointer-events: none;
+
+  background:
+    /* 1. Viñeta radial: oscurece suavemente los bordes, deja el centro limpio */
+    radial-gradient(
+      ellipse 120% 90% at 50% 50%,
+      transparent 40%,
+      rgba(5, 14, 20, 0.35) 75%,
+      rgba(5, 14, 20, 0.6) 100%
+    ),
+    /* 2. Degradado vertical: cielo ligeramente más oscuro, base que se funde con el fondo */
+    linear-gradient(
+      180deg,
+      rgba(5, 14, 20, 0.35) 0%,
+      transparent 30%,
+      transparent 60%,
+      rgba(5, 14, 20, 0.45) 100%
+    ),
+    /* 3. Tinte uniforme y parejo (el "color grade") */
+    rgba(5, 14, 20, 0.22);
+}
+
+/* ── Grano de película sutil (opcional, quítalo si no lo quieres) ── */
+.overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ── Flechas de Navegación ── */
@@ -43,7 +72,7 @@
   background: rgba(255, 255, 255, 0.1);
   border: none;
   color: white;
-  padding: 12px;
+  padding: 8px;
   cursor: pointer;
   z-index: 10;
   border-radius: 50%;
@@ -85,14 +114,13 @@
 /* ── Contenedor de Contenido ── */
 .heroContent {
   position: absolute;
-  left: 6%;
+  left: 7%;
   top: 50%;
   transform: translateY(-50%);
   z-index: 2;
-  max-width: 700px;
+  max-width: 550px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.8s ease-in-out;
@@ -103,13 +131,8 @@
   pointer-events: auto;
 }
 
-/* ── Logo ── */
-.topRow {
-  margin-bottom: 8px;
-}
-
 .logoPrincipal {
-  font-size: 1.6rem;
+  font-size: 1.2rem;
   font-weight: 800;
   color: white;
   margin: 0;
@@ -127,18 +150,17 @@
 
 .logoPrincipal span {
   color: #ff3366;
-  font-size: 2.2rem;
+  font-size: 1.8rem;
 }
 
 /* ── Tipografía Principal ── */
 .textBlock {
   display: flex;
   flex-direction: column;
-  gap: 16px;
 }
 
 .slideTitle {
-  font-size: 4.5rem;
+  font-size: 4.2rem;
   font-weight: 900;
   color: white;
   text-transform: uppercase;
@@ -160,7 +182,7 @@
   color: #cbd5e1;
   font-size: 1rem;
   font-weight: 600;
-  margin-top: 8px;
+  margin: 8px 0;
 }
 
 .bxStats, .bxStats2 {
@@ -186,13 +208,13 @@
 
 /* ── Descripción ── */
 .sliderText {
-  font-size: 1.28rem;
-  line-height: 1.4;
+  font-size: 1.18rem;
+  font-weight: 500;
+  line-height: 1.3;
   letter-spacing: 0.02em;
   text-transform: capitalize;
   color: #f8fafc;
   margin: 8px 0 24px 0;
-  font-weight: 400;
 }
 
 /* ── Botones ── */
@@ -205,7 +227,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 0.90rem 3.1rem;
+  padding: 0.70rem 2.4rem;
   border-radius: 9999px;
   font-size: 1.1rem;
   letter-spacing: 0.05em;

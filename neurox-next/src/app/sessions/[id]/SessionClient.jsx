@@ -1,19 +1,24 @@
 "use client";
 
-import { useState } from "react";
 import { useDominantColor } from "@/hooks/useDominantColor";
-import { Play, Bookmark, Share2, Clock, Gauge, Tag } from "lucide-react";
+import {
+  Play,
+  Bookmark,
+  Share2,
+  Clock,
+  Gauge,
+  Brain,
+  Check,
+} from "lucide-react";
 import { useCollections, FAVORITES_ID } from "@/context/collectionContext";
 import { useToast } from "@/context/ToastContext";
-import SaveCollectionModal from "@/components/Modals/SaveCollectionModal";
 import styles from "./page.module.css";
 
 export default function SessionClient({ session }) {
   const dominantColor = useDominantColor(session.thumbnail, "#121212");
 
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const { collections, toggleSessionInCollection } = useCollections();
-  const { addToast } = useToast();
+  const { showToast } = useToast();
 
   const favoritesCollection = collections.find(
     (col) => col.id === FAVORITES_ID,
@@ -23,18 +28,15 @@ export default function SessionClient({ session }) {
   );
 
   const handleBookmarkClick = () => {
+    toggleSessionInCollection(FAVORITES_ID, session.id);
+
     if (!isSavedInFavorites) {
-      toggleSessionInCollection(FAVORITES_ID, session.id);
-      addToast({
-        message: "Guardado en Favoritos",
-        icon: "Bookmark",
-        link: {
-          label: "Ver colección",
-          href: `/collections/${FAVORITES_ID}`,
-        },
+      showToast("Se guardó en Favoritos", "save", {
+        link: `/collections/${FAVORITES_ID}`,
+        linkText: "Ver colección",
       });
     } else {
-      setIsModalOpen(true);
+      showToast("Se quitó de favoritos", "remove");
     }
   };
 
@@ -42,137 +44,175 @@ export default function SessionClient({ session }) {
   const microSessionsCount = session.stages ? session.stages.length : 1;
 
   return (
-    <>
-      <main
-        className={styles.container}
+    <main className={styles.container}>
+      <div
+        className={styles.backgroundGlow}
         style={{
-          background: `linear-gradient(to bottom, ${dominantColor} 0%, #121212 100vh)`,
+          backgroundImage: `linear-gradient(to bottom, ${dominantColor || "#121212"} 0%, #121212 100%)`,
         }}
-      >
-        {/* 1. SECCIÓN DEL HERO (MUCHO MÁS LIMPIA: Solo Logo, Título y Botones) */}
-        <div className={styles.heroSection}>
-          <img
-            src={session.thumbnail}
-            alt={session.title}
-            className={styles.bgImage}
-          />
+      />
+      {/* 1. SECCIÓN DEL HERO */}
+      <div className={styles.heroSection}>
+        <img
+          src={session.thumbnail}
+          alt={session.title}
+          className={styles.bgImage}
+        />
 
-          <div className={styles.content}>
-            <h1 className={styles.logo}>
-              Neuro<span>X</span>
-            </h1>
+        <div className={styles.content}>
+          <h1 className={styles.logo}>
+            Neuro<span>X</span>
+          </h1>
 
-            <div className={styles.details}>
-              <h2 className={styles.title}>{session.title}</h2>
+          <div className={styles.details}>
+            <h2 className={styles.title}>{session.title}</h2>
 
-              <div className={styles.actionArea}>
-                <button className={styles.startButton}>
-                  <Play size={22} fill="currentColor" />
-                  Iniciar sesión
-                </button>
+            <div className={styles.actionArea}>
+              <button className={styles.startButton}>
+                <Play size={22} fill="currentColor" />
+                Iniciar sesión
+              </button>
 
-                <div className={styles.actionsRow}>
-                  <button
-                    className={styles.iconButton}
-                    aria-label="Guardar"
-                    onClick={handleBookmarkClick}
+              <div className={styles.actionsRow}>
+                <button
+                  className={styles.iconButton}
+                  aria-label={
+                    isSavedInFavorites
+                      ? "Quitar de favoritos"
+                      : "Guardar en favoritos"
+                  }
+                  onClick={handleBookmarkClick}
+                >
+                  <span
+                    key={isSavedInFavorites ? "saved" : "unsaved"}
+                    className={styles.bookmarkIconWrapper}
                   >
-                    <Bookmark
-                      size={28}
-                      strokeWidth={1.6}
-                      fill={isSavedInFavorites ? "currentColor" : "none"}
-                    />
-                  </button>
-                  <button className={styles.iconButton} aria-label="Compartir">
-                    <Share2 size={28} strokeWidth={1.6} />
-                  </button>
-                </div>
+                    {isSavedInFavorites ? (
+                      <Check size={28} strokeWidth={2.5} color="#1ed760" />
+                    ) : (
+                      <Bookmark size={28} strokeWidth={1.6} />
+                    )}
+                  </span>
+                </button>
+                <button
+                  className={styles.iconButton}
+                  aria-label="Compartir sesión"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                >
+                  <Share2 size={28} strokeWidth={1.6} />
+                </button>
               </div>
             </div>
           </div>
         </div>
+      </div>
 
-        {/* 2. NUEVA SECCIÓN DE INFORMACIÓN (Debajo de la imagen) */}
-        <div className={styles.infoSection}>
-          {/* Fila superior: Etiquetas a la izquierda, Cantidad de micro-sesiones a la derecha */}
-          <div className={styles.infoTopRow}>
-            <ul className={styles.sessionTags}>
-              <li>
-                <Tag size={18} className={styles.detailIcon} />
-                <span>{session.genero || "Neurociencia"}</span>
-              </li>
-              <li>
-                <Clock size={18} className={styles.detailIcon} />
-                <span>{session.duration}</span>
-              </li>
-              <li>
-                <Gauge size={18} className={styles.detailIcon} />
-                <span>{session.difficulty}</span>
-              </li>
-            </ul>
+      {/* 2. INFORMACIÓN */}
+      <div className={styles.infoSection}>
+        <div className={styles.infoTopRow}>
+          <ul className={styles.sessionTags}>
+            <li>
+              <Brain size={18} className={styles.detailIcon} />
+              <span>{session.genero || "Neurociencia"}</span>
+            </li>
+            <li>
+              <Clock size={18} className={styles.detailIcon} />
+              <span>{session.duration}</span>
+            </li>
+            <li>
+              <Gauge size={18} className={styles.detailIcon} />
+              <span>{session.difficulty}</span>
+            </li>
+          </ul>
 
-            <div className={styles.stageCount}>
-              {microSessionsCount}{" "}
-              {microSessionsCount === 1 ? "sesión" : "micro-sesiones"}
-            </div>
-          </div>
-
-          {/* Descripción completa */}
-          <div className={styles.descriptionBox}>
-            <p>
-              {session.fullDescription ||
-                session.summary ||
-                "Descripción no disponible para esta sesión."}
-            </p>
+          <div className={styles.stageCount}>
+            {microSessionsCount}{" "}
+            {microSessionsCount === 1 ? "Episodio" : "Episodios"}
           </div>
         </div>
 
-        {/* 3. SECCIÓN DE DETALLES: Ruta de Inmersión (Solo si hay stages) */}
-        {session.stages && session.stages.length > 0 && (
-          <div className={styles.detailsContainer}>
-            <div className={styles.sectionHeader}>
-              <h2>Ruta de Inmersión</h2>
-              <p>Completa estas fases interactivas para dominar el tema.</p>
-            </div>
+        <div className={styles.descriptionBox}>
+          <p>
+            {session.fullDescription ||
+              session.summary ||
+              "Descripción no disponible para esta sesión."}
+          </p>
+        </div>
+      </div>
 
-            <div className={styles.stagesGrid}>
-              {session.stages.map((stage, index) => (
-                <div key={stage.title} className={styles.stageCard}>
-                  <div
-                    className={
-                      index === 0
-                        ? styles.stageNumberActive
-                        : styles.stageNumber
-                    }
-                  >
-                    {index + 1}
+      {/* 3. RUTA DE INMERSIÓN */}
+      {session.stages && session.stages.length > 0 && (
+        <div className={styles.detailsContainer}>
+          <div className={styles.stageMainTitle}>
+            <h2>Episodios</h2>
+          </div>
+
+          <div className={styles.stagesGrid}>
+            {session.stages.map((stage, index) => {
+              const difficultyText = stage.difficulty || "Principiante";
+
+              return (
+                <div key={stage.title ?? index} className={styles.stageCard}>
+                  <div className={styles.stageRow}>
+                    <div className={styles.stageNumber}>{index + 1}</div>
+
+                    <div className={styles.stageSideMedia}>
+                      <picture>
+                        {/* WebP */}
+                        <source srcSet={stage.imageWebp} type="image/webp" />
+
+                        {/* Fallback */}
+                        <img
+                          src={stage.image}
+                          alt={stage.title ?? `Stage ${index + 1}`}
+                          loading="lazy"
+                        />
+                      </picture>
+                    </div>
+
+                    <div className={styles.stageMain}>
+                      <div className={styles.stageHeaderRow}>
+                        <h3 className={styles.stageTitle}>{stage.title}</h3>
+
+                        <div className={styles.stageRightMeta}>
+                          <div className={styles.stageMetaItem}>
+                            <Clock size={18} className={styles.metaIcon} />
+                            <span>{stage.time}</span>
+                          </div>
+
+                          <div className={styles.stageMetaItem}>
+                            <Gauge size={18} className={styles.metaIcon} />
+                            <span>{difficultyText}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <p className={styles.stageDescription}>
+                        {stage.description}
+                      </p>
+                    </div>
                   </div>
 
-                  <div className={styles.stageContent}>
-                    <div className={styles.stageHeader}>
-                      <span className={styles.stageIcon}>{stage.icon}</span>
-                      <span className={styles.stageType}>{stage.type}</span>
-                    </div>
-
-                    <h3>{stage.title}</h3>
-                    <p>{stage.description}</p>
-
-                    <div className={styles.stageFooter}>
-                      <span>⏱ {stage.time}</span>
-                    </div>
+                  {/* Este botón NO se blurea */}
+                  <div className={styles.stageViewCta}>
+                    <button type="button" className={styles.stageHoverCta}>
+                      <Play
+                        size={20}
+                        fill="#fff"
+                        className={styles.stageHoverCtaIcon}
+                      />
+                      <span>Ver</span>
+                    </button>
                   </div>
                 </div>
-              ))}
-            </div>
+              );
+            })}
           </div>
-        )}
-      </main>
-
-      <SaveCollectionModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        session={session}
-      />
-    </>
+        </div>
+      )}
+    </main>
   );
 }

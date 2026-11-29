@@ -1,22 +1,43 @@
 .container {
   position: relative;
   width: 100%;
-  min-height: 100vh;
+  min-height: 100%;
   margin: 0 auto;
   color: #fff;
+  background: #121212;
   display: flex;
   flex-direction: column; /* Fundamental para que se apilen hacia abajo */
-  overflow-x: hidden; /* Solo ocultamos el scroll horizontal */
+}
+
+.backgroundGlow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1200px;
+  background-repeat: no-repeat;
+  background-position: top left;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* Asegúrate de que el contenido esté por encima */
+.heroSection,
+.infoSection,
+.detailsContainer {
+  position: relative;
+  z-index: 1;
 }
 
 .heroSection {
   position: relative;
   width: 100%;
-  height: 80vh; 
-  min-height: 600px;
+  height: 77vh; 
+  min-height: 500px;
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-start; 
+
 }
 
 /* Imagen de fondo cubriendo el 100% */
@@ -25,16 +46,43 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 97%;
-  height: 97%;
-  border-radius: 30px;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
   object-fit: cover;
   z-index: 0;
 
-  filter: brightness(0.85);
+  /* Cine: contraste + saturación controlada + tono rosado/teal suave */
+    filter:
+    contrast(1.18)
+    saturate(0.92)
+    brightness(0.88)
+    sepia(0.32)
+    hue-rotate(6deg)
+    grayscale(0.10);
 
-    -webkit-mask-image: linear-gradient(to top, transparent 0%, black 15%);
-  mask-image: linear-gradient(to top, transparent 0%, black 15%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 18%);
+  mask-image: linear-gradient(to top, transparent 0%, black 18%);
+
+  /* (opcional) mezcla con overlays para que se vea más “pro” */
+  transform: translate(-50%, -50%) scale(1.01);
+}
+
+.bgImage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 30px;
+
+  pointer-events: none;
+
+  /* grano */
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+
+  mix-blend-mode: overlay;
+  opacity: 0.25;
 }
 
 /* Contenedor del contenido en el lado izquierdo */
@@ -49,8 +97,7 @@
   align-items: flex-start; /* Todo alineado al inicio (izquierda) */
   text-align: start; /* Texto alineado al inicio */
   width: 50%; /* Ocupa la mitad izquierda de la pantalla */
-  max-width: 700px;
-  padding: 1rem 2rem;
+  max-width: 1200px;
 }
 
 /* Logo NeuroX */
@@ -80,7 +127,7 @@
 }
 
 .title {
-  font-size: 3.5rem;
+  font-size: 3.2rem;
   text-transform: uppercase;
   margin: 0;
   font-weight: 800;
@@ -111,7 +158,7 @@
   
   color: #fff;
   border: none;
-  padding: 0.9rem 2.8rem;
+  padding: 0.8rem 2.8rem;
   border-radius: 9999px;
   font-size: 1.1rem;
   font-weight: 600;
@@ -165,14 +212,39 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: color 0.2s ease, border 0.2s ease;
   padding: 0.5rem;
   border: 1px solid rgba(255, 255, 255, 0.608);
+  
+  transition: color 0.2s ease, border 0.2s ease;
 }
 
 .iconButton:hover {
   color: #fff;
   border: 1px solid #fff;
+}
+
+/*--------ANIMACION DEL ICONO BOOKMARK AND CHECK--------*/
+
+.bookmarkIconWrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  animation: bookmarkPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes bookmarkPop {
+  0% {
+    transform: scale(0.4) rotate(-15deg);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.15) rotate(5deg);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+    opacity: 1;
+  }
 }
 
 /* Responsividad para Móviles */
@@ -217,7 +289,6 @@
   margin: 2rem auto 4rem auto; /* Espacio arriba y abajo */
   z-index: 2;
   color: white;
-
 }
 
 .infoTopRow {
@@ -262,18 +333,19 @@
   margin: 0;
   line-height: 1.4;
   color: #ccc;
-  font-size: 1.15rem;
+  font-size: 1.08rem;
   letter-spacing: 0.02em;
   font-weight: 500;
+  max-width: 640px;
 }
 
 .stageCount {
-  background: rgba(212, 20, 90, 0.15); /* Fondo sutil rosa */
+  background: transparent; /* Fondo sutil rosa */
   color: #ccc;
   padding: 0.5rem 1rem;
   border-radius: 10px;
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   letter-spacing: 0.5px;
 }
 
@@ -298,11 +370,17 @@
 /* Contenedor principal de detalles (debajo del Hero) */
 .detailsContainer {
   position: relative;
-  width: 90%;
-  max-width: 1200px;
+  width: 94%;
+  max-width: 1300px;
   margin: 4rem auto;
   z-index: 2;
-  color: white;
+  color: #fff;
+  padding: 0 2.5rem;
+  padding-bottom: 2rem;
+
+  background-color: transparent;
+  border-radius: 30px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .sectionHeader {
@@ -320,100 +398,236 @@
   font-size: 1.1rem;
 }
 
-/* Cuadrícula de Niveles */
+/* 1. Cuadrícula en Columna Centralizada */
 .stagesGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  gap: 2rem;
-}
-
-/* Tarjeta de cada Nivel (Glassmorphism) */
-.stageCard {
-  position: relative;
-  background: linear-gradient(135deg, rgba(30, 30, 30, 0.6) 0%, rgba(20, 20, 20, 0.4) 100%);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 20px;
-  padding: 2rem;
-  transition: transform 0.3s ease, border-color 0.3s ease;
   display: flex;
   flex-direction: column;
+  align-items: start; /* Centra las cards de 500px en el contenedor */
+}
+
+/* 2. Card con tamaño de 500px x 80px (Layout horizontal ultra-compacto) */
+.stageCard {
+  width: 100%;
+  max-width: 780px; /* Ancho objetivo de 500px */
+  padding: 1.28rem 1.3rem; /* Padding reducido para que quepa en 80px */
+  
+  border-bottom: 1px solid rgba(255, 255, 255, 0.155);
+  border-radius: 6px;
+ 
+  background: transparent;
+  transition: padding-bottom 0.55s ease, transform 0.35s ease;
+
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+
+  padding-bottom: 0px;
 }
 
 .stageCard:hover {
-  transform: translateY(-5px);
-  border-color: rgba(255, 40, 100, 0.3); /* Un toque del color rosa de tu botón */
+  transform: translateY(-6px);
+  padding-bottom: 2.7rem;
 }
 
-/* Número de la fase flotando arriba a la derecha */
+.stageMainTitle h2 {
+  font-weight: 700;
+  font-size: 1.35rem;
+}
+
+/* Número en posición absoluta */
 .stageNumber, .stageNumberActive {
-  position: absolute;
-  top: -15px;
-  right: 20px;
-  width: 40px;
-  height: 40px;
+  width: 30px;
+  height: 30px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
-  font-size: 1.2rem;
-  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  font-weight: 500;
+  font-size: 1.7rem;
 }
 
 .stageNumber {
-  background: #2a2a2a;
-  color: #888;
-  border: 2px solid #333;
+  color: #ccc;
 }
 
-/* Estilo para la fase que el usuario debería jugar primero */
 .stageNumberActive {
-  background: #d4145a; /* Color de tu botón "Iniciar sesión" */
-  color: white;
-  border: 2px solid #ff3b7c;
+  color: #ccc;
 }
 
-.stageHeader {
+/* Contenido Principal horizontal dentro de los 80px */
+
+.stageRow{
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.stageMain{
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+
+  transition: filter 0.35s ease;
+}
+
+.stageSideMedia {
+  width: 145px;          /* ajusta según tu layout */
+  flex: 0 0 auto;
+  border-radius: 6px;
+  overflow: hidden;
+
+  /* si quieres que el contenedor respire visualmente */
+  background: rgba(255, 255, 255, 0.03);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Ratio 16/9 */
+.stageSideMedia picture,
+.stageSideMedia img {
+  display: block;
+  width: 100%;
+}
+
+.stageSideMedia picture {
+  aspect-ratio: 16 / 9;
+}
+
+.stageSideMedia img {
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+
+
+/* fila: título left, meta right */
+.stageHeaderRow{
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: flex-start !important;
+  gap: 1rem;
+}
+
+.stageTitle{
+  margin: 0;              /* MUY IMPORTANTE */
+  padding: 0;
+  text-align: left;      /* por si algo lo fuerza */
+  align-self: flex-start;/* por si el contenedor lo alinea distinto */
+
+  font-size: 1.1rem;
+}
+
+.stageRightMeta{
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  margin-bottom: 1rem;
-}
-
-.stageIcon {
-  font-size: 1.5rem;
-}
-
-.stageType {
-  font-size: 0.8rem;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  background: rgba(255, 255, 255, 0.1);
-  padding: 0.3rem 0.8rem;
-  border-radius: 20px;
-  color: #ddd;
-}
-
-.stageContent h3 {
-  font-size: 1.4rem;
-  margin-bottom: 0.8rem;
-}
-
-.stageContent p {
-  color: #bbb;
-  font-size: 0.95rem;
-  line-height: 1.5;
-  margin-bottom: 1.5rem;
-  flex-grow: 1; /* Empuja el footer hacia abajo */
-}
-
-.stageFooter {
-  margin-top: auto;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  padding-top: 1rem;
-  color: #888;
-  font-size: 0.9rem;
+  gap: 1rem;
+  color: #a0a0a0;
   font-weight: 500;
+  font-size: 12px;
+}
+
+.stageMetaItem {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: #a0a0a0;
+  font-weight: 600;
+}
+
+.stageDescription{
+  margin: 0;
+  max-width: 540px;
+  color: #cfcfcf;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+
+  padding-top: 6px;
+}
+
+.stageViewCta {
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+}
+
+/* El botón se mantiene nítido y por encima */
+.stageHoverCta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  max-width: 220px;
+  max-height: 48;
+
+  width: 100%;
+
+  opacity: 0;
+  max-height: 0;
+  overflow: hidden;
+
+  margin-left: 0;
+
+  /* movimiento: si quieres usar translate, quítale los conflictos.
+     Para que SI se mueva, usamos margin-left en hover */
+  transition:
+    opacity 0.25s ease,
+    max-height 0.45s ease,
+    margin-left 0.25s ease,
+    background-color 0.25s ease,
+    box-shadow 0.25s ease,
+    border-bottom-color 0.25s ease;
+
+  gap: 0.75rem;
+
+  padding: 1.42rem 1.05rem;
+  border-radius: 10px;
+
+  /* >>> BORDE TOTALMENTE QUITADO (robusto) <<< */
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none; /* se reinicia para evitar “borde” visual */
+  background: rgba(255, 255, 255, 0.04);
+
+  /* borde elegante SOLO inferior */
+  border-bottom: 1px solid rgba(255, 59, 124, 0.35);
+
+  color: #fff;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+
+  cursor: pointer;
+
+  filter: none;
+  z-index: 9;
+
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+
+  /* cristal/premium */
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.stageHoverCta:hover {
+  background: rgba(255, 59, 124, 0.12);
+  border-bottom-color: rgba(255, 59, 124, 0.6);
+}
+
+.stageCard:hover .stageHoverCta {
+  opacity: 1;
+  margin-left: 4px;   /* “mueve” a la derecha garantizado */
 }

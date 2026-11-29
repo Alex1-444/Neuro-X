@@ -1,0 +1,152 @@
+/* ===== TEMAS POR CATEGORÍA ===== */
+
+.themePopulares {
+  --accent: #e8115b;
+  --glow: rgba(232, 17, 91, 0.45);
+  --glow-2: rgba(255, 120, 60, 0.25);
+  --bar: #2a0f1b;
+}
+
+.themeNeurociencia {
+  --accent: #8b5cf6;
+  --glow: rgba(139, 92, 246, 0.5);
+  --glow-2: rgba(56, 189, 248, 0.22);
+  --bar: #1c1433;
+}
+
+.themeBiologia {
+  --accent: #1ed760;
+  --glow: rgba(30, 215, 96, 0.4);
+  --glow-2: rgba(163, 230, 53, 0.22);
+  --bar: #0f2619;
+}
+
+.themeAstronomia {
+  --accent: #3b82f6;
+  --glow: rgba(59, 130, 246, 0.45);
+  --glow-2: rgba(236, 72, 153, 0.22);
+  --bar: #0f1830;
+}
+
+.page {
+  max-width: 1400px;
+  margin: 0 auto;
+  min-height: 100%;
+}
+
+.headerSentinel {
+  height: 1px;
+}
+
+.stickyBar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: 42px;
+  margin-bottom: -42px;
+  opacity: 0;
+  transform: translate3d(0, -100%, 0);
+  pointer-events: none;
+  transition:
+    opacity 160ms ease,
+    transform 160ms ease;
+}
+
+.stickyBarVisible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  pointer-events: auto;
+}
+
+.stickyInner {
+  width: 100%;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2rem;
+  background: var(--bar);
+  border-bottom: 1px solid var(--glow);
+}
+
+.stickyTitle {
+  margin: 0;
+  color: #f1f1f1;
+  font-weight: 700;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  text-align: center;
+  transition: letter-spacing 0.2s ease;
+}
+
+.stickyTitle:hover {
+  letter-spacing: 0.04em;
+}
+
+.header {
+  text-align: center;
+  height: 40vh;
+  padding: 0 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  background:
+    radial-gradient(
+      ellipse 70% 120% at 50% -20%,
+      var(--glow) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 45% 80% at 85% 0%,
+      var(--glow-2) 0%,
+      transparent 70%
+    ),
+    linear-gradient(180deg, transparent 60%, #121212 100%);
+}
+
+.headerTitle {
+  font-size: 3.6rem;
+  text-transform: uppercase;
+  color: #fff;
+  font-weight: 800;
+  margin: 0;
+}
+
+.sessionsCount {
+  margin: 0.2rem 0 0;
+  color: #cfcfcf;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 5px;
+  padding: 0 1.5rem 2rem;
+  margin-top: 2rem;
+}
+
+@media (max-width: 1024px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .headerTitle {
+    font-size: 2.4rem;
+  }
+}
+
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .headerTitle {
+    font-size: 2rem;
+  }
+  .header {
+    padding: 2.5rem 1rem 1.5rem;
+  }
+}
